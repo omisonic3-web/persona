@@ -6407,7 +6407,7 @@ def render_grup():
 def _nav_bar():
     items = [("personaje", "🎭 Personaje"), ("grup", "👥 Grup"),
              ("amintiri", "🎞️ Amintiri"), ("chat", "💬 Chat"),
-             ("muzica", "🎵 Music Studio"), ("profil", "👤 Profil")]
+             ("muzica", "🎙️ Romanian Voice Studio"), ("profil", "👤 Profil")]
     cur = st.session_state.get("nav", "personaje")
     cols = st.columns(len(items))
     for i, (key, label) in enumerate(items):
