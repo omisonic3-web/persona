@@ -35,6 +35,7 @@ import llm
 import voice
 import image_gen
 import stt
+import music_studio
 
 # ── Diagnostic vizibil: care backend de DB e activ ──────────────────
 try:
@@ -6405,7 +6406,8 @@ def render_grup():
 
 def _nav_bar():
     items = [("personaje", "🎭 Personaje"), ("grup", "👥 Grup"),
-             ("amintiri", "🎞️ Amintiri"), ("chat", "💬 Chat"), ("profil", "👤 Profil")]
+             ("amintiri", "🎞️ Amintiri"), ("chat", "💬 Chat"),
+             ("muzica", "🎵 Music Studio"), ("profil", "👤 Profil")]
     cur = st.session_state.get("nav", "personaje")
     cols = st.columns(len(items))
     for i, (key, label) in enumerate(items):
@@ -7152,6 +7154,8 @@ try:
             render_grup()
         elif _nav == "amintiri":
             render_amintiri()
+        elif _nav == "muzica":
+            music_studio.render_music_studio()
         elif _nav == "profil":
             render_profil()
         else:
