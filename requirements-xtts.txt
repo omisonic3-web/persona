@@ -1,0 +1,7 @@
+# Optional local XTTS-v2 Romanian engine. Keep separate from hosted requirements.txt.
+# Recommended Python 3.10 or 3.11. Install matching PyTorch/torchaudio first.
+# Apply the compatibility patches documented by the model author.
+TTS==0.22.0
+huggingface_hub>=0.23.0
+soundfile>=0.12.1
+numpy<2.0
