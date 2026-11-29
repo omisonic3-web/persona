@@ -13,11 +13,12 @@ def _reference_voices():
     return xtts_engine.list_reference_voices()
 
 def _render_library():
-    items = st.session_state.get("tts_library", [])
+    items = xtts_engine.list_saved_generations()
     if not items:
         st.info("Biblioteca este goală. Prima ta înregistrare generată va apărea aici.")
         return
-    for index, item in enumerate(reversed(items)):
+    st.caption(f"{len(items)} înregistrări salvate local.")
+    for index, item in enumerate(items):
         with st.container(border=True):
             left, right = st.columns([4,1])
             with left:
@@ -101,11 +102,8 @@ def render_music_studio():
                     audio = xtts_engine.generate_wav(model,text,reference_path,temperature)
                     status.update(label="Vocea ta este gata!",state="complete")
                 now = datetime.now()
-                item = {"title":f"Înregistrare {now.strftime('%d.%m.%Y %H:%M')}",
-                    "created":now.strftime("%d.%m.%Y %H:%M"),"voice":voice_label,
-                    "text":text,"audio":audio,
-                    "filename":f"persona_tts_{now.strftime('%Y%m%d_%H%M%S')}.wav"}
-                st.session_state.setdefault("tts_library",[]).append(item)
+                filename = f"persona_tts_{now.strftime('%Y%m%d_%H%M%S')}.wav"
+                item = xtts_engine.save_generation(audio, filename, text, voice_label)
                 st.success("Generare reușită. Ascultă și descarcă fișierul.")
                 st.audio(audio,format="audio/wav")
                 st.download_button("⬇️ Descarcă WAV",data=audio,file_name=item["filename"],
@@ -115,4 +113,4 @@ def render_music_studio():
                 st.info("Verifică instalarea XTTS, spațiul liber pe disc și memoria RAM/VRAM. Pe CPU, generarea poate dura considerabil mai mult.")
     with library_tab:
         _render_library()
-    st.caption("Motor local: eduardem/xtts-v2-romanian-v2 · XTTS-v2 · 15 voci · clonare cu acordul persoanei. Biblioteca rămâne în sesiunea curentă.")
+    st.caption("Motor local: eduardem/xtts-v2-romanian-v2 · XTTS-v2 · 15 voci · clonare cu acordul persoanei. Biblioteca este salvată pe discul serverului local.")
