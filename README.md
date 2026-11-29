@@ -138,3 +138,21 @@ La prima utilizare, modelul și mostrele vocale se descarcă automat în cache-u
 
 ### Licență și utilizare responsabilă
 Modelul este publicat sub Coqui Public Model License (CPML). Verifică termenii licenței înainte de utilizare comercială sau redistribuire. Clonează numai voci proprii sau pentru care ai consimțământul explicit al persoanei.
+
+### Instalare asistată pe Windows — configurație CPU
+
+Pentru calculatoare cu memorie video redusă (de exemplu GTX 1050 2 GB), folosește modul CPU. Scriptul PowerShell creează mediul izolat `.venv-xtts`, instalează dependențele aplicației, PyTorch CPU 2.1.2 și pachetele XTTS:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\setup_windows_cpu.ps1
+```
+
+Cerințe: Windows 10/11 x64, Python 3.10 x64 disponibil prin launcher-ul `py`, minimum 8 GB spațiu liber (10 GB recomandat). După instalare, pornește din folderul repository-ului:
+
+```powershell
+$env:PERSONA_TTS_DEVICE = "cpu"
+.\.venv-xtts\Scripts\python.exe -m streamlit run app.py
+```
+
+Scriptul instalează dependențele, dar **nu pretinde că aplică automat toate patch-urile modelului**. XTTS-v2 Romanian v2 cere patch-uri suplimentare pentru TTS 0.22.0 (încărcarea checkpoint-urilor PyTorch și tokenizerul românesc); acestea trebuie verificate pe versiunea instalată înainte de prima generare. Nu rula `setup_runpod.sh` în PowerShell: este un script Linux/RunPod. Modelul descarcă aproximativ 2,3 GB la prima utilizare. Cu 12 GB RAM, închide aplicațiile mari înainte de generare; viteza pe CPU poate fi redusă.
