@@ -109,3 +109,32 @@ Poți crea voci nelimitate din mostre audio:
 - Python 3.9+
 - Cheie Fish Audio (`FISH_AUDIO_API_KEY`) — pentru clonarea vocii în română
 - PostgreSQL (opțional dar recomandat)
+
+
+---
+
+## Romanian Voice Studio — TTS local
+
+Ramura feature/music-studio transformă vechea pagină Music Studio într-un studio dedicat exclusiv sintezei vocale în limba română.
+
+### Motor vocal
+- Model: https://huggingface.co/eduardem/xtts-v2-romanian-v2
+- 15 mostre vocale incluse în repository-ul modelului.
+- Clonarea unei voci dintr-o mostră audio proprie (aprox. 6–15 secunde).
+- Texte lungi cu împărțire automată în fragmente.
+- Normalizarea automată a diacriticelor românești ş/ţ în ș/ț.
+- Export WAV și bibliotecă de sesiune.
+
+### Rulare locală
+Motorul XTTS nu este potrivit pentru Streamlit Cloud standard: descarcă aproximativ 2,3 GB de greutăți și are nevoie de PyTorch. Rulează aplicația pe calculatorul propriu sau pe un server cu resurse suficiente.
+
+1. Folosește Python 3.10 sau 3.11 într-un mediu virtual.
+2. Instalează o versiune PyTorch și torchaudio compatibile cu sistemul tău (CPU sau CUDA).
+3. Aplică patch-urile de compatibilitate descrise în model card, deoarece TTS 0.22.0 necesită ajustări pentru PyTorch 2.x și tokenizerul românesc.
+4. Instalează dependențele opționale: pip install -r requirements-xtts.txt.
+5. Pornește aplicația: streamlit run app.py.
+
+La prima utilizare, modelul și mostrele vocale se descarcă automat în cache-ul local. Setează PERSONA_MODELS_DIR pentru a schimba directorul de cache.
+
+### Licență și utilizare responsabilă
+Modelul este publicat sub Coqui Public Model License (CPML). Verifică termenii licenței înainte de utilizare comercială sau redistribuire. Clonează numai voci proprii sau pentru care ai consimțământul explicit al persoanei.
