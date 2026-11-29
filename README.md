@@ -119,7 +119,7 @@ Ramura feature/music-studio transformă vechea pagină Music Studio într-un stu
 
 ### Motor vocal
 - Model: https://huggingface.co/eduardem/xtts-v2-romanian-v2
-- 15 mostre vocale incluse în repository-ul modelului.
+- 15 mostre vocale incluse în repository-ul modelului (Costel, Mărioara, Lăcrămioara, Georgel, Dorel și 10 voci DS1/DS2).
 - Clonarea unei voci dintr-o mostră audio proprie (aprox. 6–15 secunde).
 - Texte lungi cu împărțire automată în fragmente.
 - Normalizarea automată a diacriticelor românești ş/ţ în ș/ț.
