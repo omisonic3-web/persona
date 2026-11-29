@@ -6,22 +6,22 @@ from pathlib import Path
 MODEL_REPO = "eduardem/xtts-v2-romanian-v2"
 MODEL_FILES = ("config.json", "model.pth", "dvae.pth", "mel_stats.pth", "vocab.json", "speakers_xtts.pth")
 CEDILLA_TO_COMMA = str.maketrans({"ş":"ș","ţ":"ț","Ş":"Ș","Ţ":"Ț"})
-VOICE_INFO = {
- "speaker_male_literature":("Costel","Masculin · narare literară"),
- "speaker_female_hp":("Mărioara","Feminin · povestire expresivă"),
- "speaker_female_adr":("Lăcrămioara","Feminin · stil radio"),
- "speaker_male_bible":("Georgel","Masculin · lectură solemnă"),
- "speaker_male_4":("Dorel","Masculin · conversațional"),
- "ds1_Adrian":("Adrian","Masculin · voce naturală"),
- "ds1_Ciprian":("Ciprian","Masculin · voce naturală"),
- "ds1_Mihai":("Mihai","Masculin · voce naturală"),
- "ds1_Raluca":("Raluca","Feminin · voce naturală"),
- "ds1_Vasile":("Vasile","Masculin · voce naturală"),
- "ds2_cartia_100":("Elena","Feminin · voce naturală"),
- "ds2_cartia_142":("Ioana","Feminin · voce naturală"),
- "ds2_cartia_254":("Ana","Feminin · voce naturală"),
- "ds2_cartia_486":("Cristina","Feminin · voce naturală"),
- "ds2_cartia_490":("Ion","Masculin · voce naturală"),
+VOICE_FILE_INFO = {
+ "costel": ("Costel", "Masculin · narare literară"),
+ "marioara": ("Mărioara", "Feminin · povestire expresivă"),
+ "lacramioara": ("Lăcrămioara", "Feminin · stil radio"),
+ "georgel": ("Georgel", "Masculin · lectură solemnă"),
+ "dorel": ("Dorel", "Masculin · conversațional"),
+ "adrian": ("Adrian", "Masculin · voce naturală"),
+ "ciprian": ("Ciprian", "Masculin · voce naturală"),
+ "mihai": ("Mihai", "Masculin · voce naturală"),
+ "raluca": ("Raluca", "Feminin · voce naturală"),
+ "vasile": ("Vasile", "Masculin · voce naturală"),
+ "elena": ("Elena", "Feminin · voce naturală"),
+ "ioana": ("Ioana", "Feminin · voce naturală"),
+ "ana": ("Ana", "Feminin · voce naturală"),
+ "cristina": ("Cristina", "Feminin · voce naturală"),
+ "ion": ("Ion", "Masculin · voce naturală"),
 }
 
 def normalize_romanian(text: str) -> str:
@@ -44,9 +44,9 @@ def list_reference_voices() -> dict[str, str]:
         if not path.startswith("reference_voices/") or not path.lower().endswith((".wav",".mp3",".flac")):
             continue
         stem = Path(path).stem
-        matched = next((key for key in VOICE_INFO if key.lower() in stem.lower()), None)
-        if matched:
-            name, desc = VOICE_INFO[matched]
+        voice_info = VOICE_FILE_INFO.get(stem.lower())
+        if voice_info:
+            name, desc = voice_info
             label = f"{name} — {desc}"
         else:
             label = stem.replace("_"," ").title()
@@ -83,6 +83,23 @@ def load_model():
     model.tokenizer.char_limits["ro"] = 250
     return model, device
 
+
+
+def trim_trailing_silence(audio, sample_rate=24000, threshold_db=-40, window_ms=25, margin_ms=50):
+    """Trim generated trailing silence without altering the speech body."""
+    import numpy as np
+    values = np.asarray(audio, dtype=np.float32).squeeze()
+    if values.size == 0:
+        return values
+    window = max(1, int(sample_rate * window_ms / 1000))
+    margin = max(0, int(sample_rate * margin_ms / 1000))
+    threshold = 10 ** (threshold_db / 20)
+    for start in range(max(0, len(values) - window), 0, -window):
+        segment = values[start:min(start + window, len(values))]
+        if segment.size and float(np.sqrt(np.mean(segment ** 2))) > threshold:
+            return values[:min(start + window + margin, len(values))]
+    return values
+
 def generate_wav(model, text: str, reference_audio_path: str, temperature: float = 0.3) -> bytes:
     import numpy as np
     import soundfile as sf
@@ -102,7 +119,7 @@ def generate_wav(model, text: str, reference_audio_path: str, temperature: float
             top_p=0.7, top_k=30, length_penalty=0.8, repetition_penalty=10.0,
             enable_text_splitting=True, max_new_tokens=max_new_tokens,
         )
-    audio = np.asarray(output["wav"], dtype=np.float32).squeeze()
+    audio = trim_trailing_silence(output["wav"], sample_rate=24000)
     if audio.size == 0:
         raise RuntimeError("Modelul nu a produs audio. Încearcă din nou cu un text mai scurt.")
     buffer = io.BytesIO()
