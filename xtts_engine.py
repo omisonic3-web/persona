@@ -75,12 +75,20 @@ def load_model():
     config.load_json(str(model_dir / "config.json"))
     model = Xtts.init_from_config(config)
     model.load_checkpoint(config, checkpoint_dir=str(model_dir), use_deepspeed=False)
-    if torch.cuda.is_available():
+    # Low-VRAM systems default to CPU; CUDA must be explicitly opted into.
+    requested_device = os.environ.get("PERSONA_TTS_DEVICE", "cpu").strip().lower()
+    if requested_device == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("Ai cerut CUDA, dar PyTorch nu detectează un GPU CUDA funcțional.")
         model.cuda()
         device = "CUDA"
     else:
         model.cpu()
         device = "CPU"
+        try:
+            torch.set_num_threads(max(1, min(int(os.environ.get("PERSONA_TTS_CPU_THREADS", "4")), 8)))
+        except (ValueError, RuntimeError):
+            torch.set_num_threads(4)
     model.tokenizer.char_limits["ro"] = 250
     return model, device
 
