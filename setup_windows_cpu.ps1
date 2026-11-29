@@ -8,7 +8,8 @@ Write-Host ""
 
 $Python = "py"
 try {
-    & $Python -3.10 --version | Out-Null
+    & $Python -3.10 --version
+    if ($LASTEXITCODE -ne 0) { throw "Python 3.10 nu este disponibil." }
 } catch {
     Write-Host "Nu gasesc Python 3.10 prin launcher-ul 'py'." -ForegroundColor Red
     Write-Host "Instaleaza Python 3.10 x64 de la https://www.python.org/downloads/ si bifeaza Add Python to PATH."
@@ -28,22 +29,28 @@ if (-not (Test-Path "$Venv\Scripts\python.exe")) {
 }
 $PyExe = Join-Path (Get-Location) "$Venv\Scripts\python.exe"
 
+function Invoke-Pip {
+    param([string[]]$Arguments)
+    & $PyExe -m pip @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "Comanda pip a esuat: $($Arguments -join ' ')" }
+}
+
 Write-Host "[1/4] Actualizez pip..." -ForegroundColor Cyan
-& $PyExe -m pip install --upgrade pip setuptools wheel
+Invoke-Pip @("install", "--upgrade", "pip", "setuptools", "wheel")
 
 if (Test-Path "requirements.txt") {
     Write-Host "[2/4] Instalez dependentele aplicatiei..." -ForegroundColor Cyan
-    & $PyExe -m pip install -r requirements.txt
+    Invoke-Pip @("install", "-r", "requirements.txt")
 } else {
     Write-Host "Nu gasesc requirements.txt in folderul curent." -ForegroundColor Red
     exit 1
 }
 
 Write-Host "[3/4] Instalez PyTorch CPU 2.1.2..." -ForegroundColor Cyan
-& $PyExe -m pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+Invoke-Pip @("install", "torch==2.1.2", "torchaudio==2.1.2", "--index-url", "https://download.pytorch.org/whl/cpu")
 
 Write-Host "[4/4] Instalez dependentele XTTS..." -ForegroundColor Cyan
-& $PyExe -m pip install -r requirements-xtts.txt
+Invoke-Pip @("install", "-r", "requirements-xtts.txt")
 
 Write-Host ""
 Write-Host "Verific instalarea..." -ForegroundColor Cyan
