@@ -1,6 +1,6 @@
 """Local Romanian XTTS-v2 inference engine for Persona Voice Studio."""
 from __future__ import annotations
-import io, os, tempfile
+import io, json, os, tempfile
 from pathlib import Path
 
 MODEL_REPO = "eduardem/xtts-v2-romanian-v2"
@@ -125,6 +125,48 @@ def generate_wav(model, text: str, reference_audio_path: str, temperature: float
     buffer = io.BytesIO()
     sf.write(buffer, audio, 24000, format="WAV", subtype="PCM_16")
     return buffer.getvalue()
+
+
+
+def _library_dir() -> Path:
+    target = Path(os.environ.get("PERSONA_TTS_OUTPUT_DIR", Path(__file__).parent / "data" / "tts_library"))
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def save_generation(audio_bytes: bytes, filename: str, text: str, voice: str) -> dict:
+    """Persist a generated WAV and its metadata in the local library."""
+    safe_name = Path(filename).name
+    if not safe_name.lower().endswith(".wav"):
+        safe_name += ".wav"
+    audio_path = _library_dir() / safe_name
+    audio_path.write_bytes(audio_bytes)
+    metadata = {
+        "title": Path(safe_name).stem.replace("_", " "),
+        "created": datetime.now().strftime("%d.%m.%Y %H:%M"),
+        "voice": voice,
+        "text": text,
+        "filename": safe_name,
+    }
+    meta_path = audio_path.with_suffix(".json")
+    meta_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+    return metadata
+
+
+def list_saved_generations() -> list[dict]:
+    """Read the persistent local audio library, newest first."""
+    entries = []
+    for meta_path in _library_dir().glob("*.json"):
+        try:
+            item = json.loads(meta_path.read_text(encoding="utf-8"))
+            audio_path = _library_dir() / item.get("filename", "")
+            if audio_path.is_file():
+                item["audio"] = audio_path.read_bytes()
+                entries.append(item)
+        except (OSError, ValueError, TypeError):
+            continue
+    return sorted(entries, key=lambda item: item.get("created", ""), reverse=True)
+
 
 def save_uploaded_reference(uploaded_file) -> str:
     suffix = Path(uploaded_file.name or "reference.wav").suffix.lower()
