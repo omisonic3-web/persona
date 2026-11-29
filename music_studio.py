@@ -64,6 +64,7 @@ def render_music_studio():
                 if st.session_state.get("tts_reference_label") == voice_label:
                     reference_path = st.session_state.get("tts_reference_path")
                     st.success(f"Vocea {voice_label.split(' — ')[0]} este pregătită.")
+                    st.audio(reference_path)
                 else:
                     st.info("Apasă «Pregătește vocea selectată» pentru a descărca mostra vocală.")
             except Exception as exc:
