@@ -1,7 +1,11 @@
-# Optional local XTTS-v2 Romanian engine. Keep separate from hosted requirements.txt.
-# Recommended Python 3.10 or 3.11. Install matching PyTorch/torchaudio first.
-# Apply the compatibility patches documented by the model author.
+# XTTS-v2 Romanian v2 — optional local engine, separate from app requirements.txt.
+# Use an isolated Python 3.10/3.11 virtual environment.
+# Install PyTorch + torchaudio first using the official selector for CPU/CUDA:
+# https://pytorch.org/get-started/locally/
 TTS==0.22.0
+trainer==0.0.36
+transformers<4.46
 huggingface_hub>=0.23.0
 soundfile>=0.12.1
+scipy
 numpy<2.0
