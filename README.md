@@ -123,7 +123,7 @@ Ramura feature/music-studio transformă vechea pagină Music Studio într-un stu
 - Clonarea unei voci dintr-o mostră audio proprie (aprox. 6–15 secunde).
 - Texte lungi cu împărțire automată în fragmente.
 - Normalizarea automată a diacriticelor românești ş/ţ în ș/ț.
-- Export WAV și bibliotecă de sesiune.
+- Export WAV și bibliotecă persistentă pe discul local.
 
 ### Rulare locală
 Motorul XTTS nu este potrivit pentru Streamlit Cloud standard: descarcă aproximativ 2,3 GB de greutăți și are nevoie de PyTorch. Rulează aplicația pe calculatorul propriu sau pe un server cu resurse suficiente.
