@@ -97,7 +97,7 @@ def _generate(prompt: str, duration: int) -> bytes:
         "duration": str(duration),
         "output_format": "mp3",
     }
-    response = requests.post(_GENERATE_URL, headers=headers, data=data, timeout=90)
+    response = requests.post(_GENERATE_URL, headers=headers, files={"none": ""}, data=data, timeout=90)
     if response.status_code not in (200, 202):
         raise RuntimeError(f"Stability AI ({response.status_code}): {_error_message(response)}")
 
@@ -277,6 +277,6 @@ def render_music_studio() -> None:
         _render_library()
 
     st.caption(
-        "Generator: Stability AI Stable Audio 3.0 · Audio instrumental. "
+        "Powered by Stability AI · Stable Audio 3.0 · Audio instrumental. "
         "Generările din bibliotecă sunt păstrate în sesiunea curentă a aplicației."
     )
